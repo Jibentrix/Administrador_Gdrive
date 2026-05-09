@@ -30,6 +30,8 @@ function descargar() {
       }
     });
 
+# notas intermedias para generar una rama adicional de fluejo de trabajo
+
     if (blobs.length > 0) {
       var nombreZip = "Mis_Archivos_" + new Date().getTime() + ".zip";
       var zip = Utilities.zip(blobs, nombreZip);
