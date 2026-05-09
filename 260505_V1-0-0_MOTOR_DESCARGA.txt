@@ -1,0 +1,29 @@
+function mostrarInterfazDescarga() {
+  const html = HtmlService.createHtmlOutputFromFile('InterfazDescarga')
+    .setWidth(450)
+    .setHeight(400)
+    .setTitle('Panel: Motor de Descarga');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Descarga Masiva');
+}
+
+function motorZip(textoEnlaces) {
+  try {
+    const ids = textoEnlaces.match(/[-\w]{25,}/g);
+    if (!ids) return { exito: false, mensaje: "No se detectaron enlaces de Drive válidos." };
+
+    const blobs = [];
+    ids.forEach(id => {
+      try { blobs.push(DriveApp.getFileById(id).getBlob()); } catch(e) {}
+    });
+
+    if (blobs.length > 0) {
+      const nombreZip = "Pack_Descarga_" + new Date().getTime() + ".zip";
+      const zip = Utilities.zip(blobs, nombreZip);
+      DriveApp.createFile(zip);
+      return { exito: true, mensaje: `✅ ZIP generado: ${nombreZip}\nRevisa la raíz de tu Drive.` };
+    }
+    return { exito: false, mensaje: "Error: No se pudo acceder a los archivos (permisos o IDs rotos)." };
+  } catch (e) {
+    return { exito: false, mensaje: "Error en MOTOR_DESCARGA: " + e.message };
+  }
+}
