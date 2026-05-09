@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; color: #3c4043; }
+      label { font-weight: bold; display: block; margin-bottom: 5px; font-size: 13px; color: #5f6368; }
+      input, textarea { width: 100%; box-sizing: border-box; margin-bottom: 15px; border: 1px solid #dadce0; padding: 10px; border-radius: 4px; }
+      button { width: 100%; background-color: #1a73e8; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+      button:disabled { background-color: #ccc; cursor: not-allowed; }
+      .status { font-size: 12px; margin-top: 10px; text-align: center; color: #1a73e8; display: none; }
+    </style>
+  </head>
+  <body>
+    <label>ID Carpeta de ORIGEN:</label>
+    <input type="text" id="idO" placeholder="ID donde buscar archivos...">
+
+    <label>ID Carpeta de DESTINO:</label>
+    <input type="text" id="idD" placeholder="ID donde mover archivos...">
+    
+    <label>Nombres de Archivos (uno por línea):</label>
+    <textarea id="txt" rows="8" placeholder="archivo1.pdf&#10;archivo2.xlsx"></textarea>
+    
+    <button id="btnMover" onclick="enviarMovimiento()">EJECUTAR MOVIMIENTO</button>
+    <div id="status" class="status">Procesando búsqueda y traslado...</div>
+
+    <script>
+      function enviarMovimiento() {
+        const btn = document.getElementById('btnMover');
+        const status = document.getElementById('status');
+        const idO = document.getElementById('idO').value;
+        const idD = document.getElementById('idD').value;
+        const txt = document.getElementById('txt').value;
+
+        if (!idO || !idD || !txt) {
+          alert('Por favor, completa todos los campos.');
+          return;
+        }
+
+        btn.disabled = true;
+        status.style.display = "block";
+
+        // Llamada al motor MOTOR_MOVIMIENTO
+        google.script.run
+          .withSuccessHandler(function(r) {
+            alert(r.mensaje);
+            btn.disabled = false;
+            status.style.display = "none";
+          })
+          .motorMover(idO, idD, txt);
+      }
+    </script>
+  </body>
+</html>

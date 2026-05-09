@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; color: #3c4043; }
+      label { font-weight: bold; display: block; margin-bottom: 5px; font-size: 13px; color: #1e8e3e; }
+      textarea { width: 100%; box-sizing: border-box; margin-bottom: 15px; border: 1px solid #dadce0; padding: 10px; border-radius: 4px; resize: none; }
+      button { width: 100%; background-color: #1e8e3e; color: white; border: none; padding: 12px; border-radius: 4px; cursor: pointer; font-weight: bold; }
+      button:disabled { background-color: #ccc; cursor: not-allowed; }
+      .status { font-size: 12px; margin-top: 10px; text-align: center; color: #1e8e3e; display: none; }
+    </style>
+  </head>
+  <body>
+    <label>Enlaces de Drive para Comprimir:</label>
+    <textarea id="links" rows="12" placeholder="Pega los enlaces aquí..."></textarea>
+    
+    <button id="btnZip" onclick="enviarDescarga()">GENERAR ARCHIVO ZIP</button>
+    <div id="status" class="status">Extrayendo archivos y creando ZIP...</div>
+
+    <script>
+      function enviarDescarga() {
+        const btn = document.getElementById('btnZip');
+        const status = document.getElementById('status');
+        const texto = document.getElementById('links').value;
+
+        if (!texto.trim()) {
+          alert('Pega al menos un enlace de Drive.');
+          return;
+        }
+
+        btn.disabled = true;
+        status.style.display = "block";
+
+        // Llamada al motor MOTOR_DESCARGA
+        google.script.run
+          .withSuccessHandler(function(r) {
+            alert(r.mensaje);
+            btn.disabled = false;
+            status.style.display = "none";
+            if(r.exito) document.getElementById('links').value = "";
+          })
+          .motorZip(texto);
+      }
+    </script>
+  </body>
+</html>
