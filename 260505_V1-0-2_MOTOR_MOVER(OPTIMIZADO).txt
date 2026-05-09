@@ -1,0 +1,71 @@
+function mostrarInterfazMovimiento() {
+  const html = HtmlService.createHtmlOutputFromFile('InterfazMovimiento')
+    .setWidth(450)
+    .setHeight(500)
+    .setTitle('Panel: Motor de Movimiento');
+  SpreadsheetApp.getUi().showModalDialog(html, 'Mover Archivos');
+}
+
+function motorMover(idOrigen, idDestino, nombresTexto) {
+  try {
+    const carpetaDestino = DriveApp.getFolderById(idDestino.trim());
+    const listaNombres = nombresTexto.split('\n').map(n => n.trim()).filter(n => n !== "");
+    
+    let movidos = 0;
+    let noEncontrados = [];
+
+    // Optimizamos la búsqueda: En lugar de buscar carpeta por carpeta,
+    // le pedimos a Drive que nos de todos los archivos con esos nombres en todo el Drive
+    // y luego nosotros filtramos solo los que pertenecen a la jerarquía de origen.
+    // Esto es miles de veces más rápido.
+
+    listaNombres.forEach(nombre => {
+      // Usamos una query simple de nombre (muy rápida)
+      const nombreEscapado = nombre.replace(/'/g, "\\'");
+      const query = "title = '" + nombreEscapado + "' and trashed = false";
+      const archivos = DriveApp.searchFiles(query);
+      
+      let encontradoEnJerarquia = false;
+      
+      while (archivos.hasNext()) {
+        const archivo = archivos.next();
+        
+        // VERIFICACIÓN DE SEGURIDAD:
+        // Solo movemos el archivo si realmente está dentro de nuestra carpeta raíz de origen
+        if (estaEnSubcarpeta(archivo, idOrigen.trim())) {
+          archivo.moveTo(carpetaDestino);
+          movidos++;
+          encontradoEnJerarquia = true;
+        }
+      }
+      
+      if (!encontradoEnJerarquia) noEncontrados.push(nombre);
+    });
+
+    return { 
+      exito: true, 
+      mensaje: `⚡ Búsqueda optimizada finalizada.\n\n- Movidos: ${movidos}\n- No encontrados: ${noEncontrados.length}` 
+    };
+
+  } catch (e) {
+    return { exito: false, mensaje: "Error en MOTOR_MOVIMIENTO: " + e.message };
+  }
+}
+
+/**
+ * Función ultra rápida para verificar si un archivo pertenece a una jerarquía
+ */
+function estaEnSubcarpeta(archivo, idRaizObjetivo) {
+  let carpetasPadre = archivo.getParents();
+  
+  while (carpetasPadre.hasNext()) {
+    let padre = carpetasPadre.next();
+    let idPadre = padre.getId();
+    
+    if (idPadre === idRaizObjetivo) return true;
+    
+    // Subir un nivel en el árbol (recursividad hacia arriba)
+    if (estaEnSubcarpeta(padre, idRaizObjetivo)) return true;
+  }
+  return false;
+}
