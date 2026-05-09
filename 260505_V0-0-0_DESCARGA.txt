@@ -1,3 +1,5 @@
+#notas adicionales para estimar cambios en el archivo
+
 function descargar() {
   var ui = SpreadsheetApp.getUi();
   
