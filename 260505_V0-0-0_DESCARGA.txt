@@ -1,0 +1,40 @@
+function descargar() {
+  var ui = SpreadsheetApp.getUi();
+  
+  // Abrir la ventana para pegar links
+  var respuesta = ui.prompt(
+    '🚀 Descarga Masiva', 
+    'Pega los enlaces de Drive aquí (puedes pegar muchos a la vez):', 
+    ui.ButtonSet.OK_CANCEL
+  );
+
+  // Si el usuario presiona OK
+  if (respuesta.getSelectedButton() == ui.Button.OK) {
+    var texto = respuesta.getResponseText();
+    var ids = texto.match(/[-\w]{25,}/g); // Extrae los IDs de los links
+    
+    if (!ids) {
+      ui.alert("❌ No encontré enlaces válidos. Asegúrate de copiar la URL completa.");
+      return;
+    }
+
+    var blobs = [];
+    ids.forEach(function(id) {
+      try {
+        var file = DriveApp.getFileById(id);
+        blobs.push(file.getBlob());
+      } catch(e) {
+        // Si no tienes permiso a un archivo, lo salta
+      }
+    });
+
+    if (blobs.length > 0) {
+      var nombreZip = "Mis_Archivos_" + new Date().getTime() + ".zip";
+      var zip = Utilities.zip(blobs, nombreZip);
+      DriveApp.createFile(zip);
+      ui.alert("✅ ¡Éxito! El archivo '" + nombreZip + "' se ha guardado en tu Google Drive principal.");
+    } else {
+      ui.alert("❌ Error: No se pudo acceder a los archivos. Verifica tus permisos.");
+    }
+  }
+}
